@@ -30,3 +30,7 @@ If you are developing a production application, we recommend enabling type-aware
 ```
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+
+## Firebase Authentication
+
+The app uses Firebase email/password authentication. In your Firebase project, enable the Email/Password provider and create a user. Copy `.env.example` to `.env.local` and fill in the web app's API key, auth domain, project ID, and app ID. Restart the Vite server after changing the environment file. The app redirects signed-out users to `/login` and returns signed-in users to the home page.
