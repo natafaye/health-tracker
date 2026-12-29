@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut, type User } from "firebase/auth"
 import { AuthContext } from "./auth-context"
-import { auth, firebaseConfigError } from "./firebase"
+import { auth, firebaseConfigError } from "../shared/firebase"
 
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(null)

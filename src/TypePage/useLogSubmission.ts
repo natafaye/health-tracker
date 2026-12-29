@@ -1,7 +1,7 @@
 import { useState } from "react"
-import { LOG_TITLES, type LogType } from "../logTypes"
-import { useAuth } from "../useAuth"
-import { firebaseConfigError } from "../firebase"
+import { LOG_TYPE_DATA, type LogType } from "../shared/logTypes"
+import { useAuth } from "../Authorization/useAuth"
+import { firebaseConfigError } from "../shared/firebase"
 
 export function useLogSubmission(type: LogType) {
     const { user } = useAuth()
@@ -23,7 +23,7 @@ export function useLogSubmission(type: LogType) {
             const data = buildData()
             const [{ addDoc, collection, serverTimestamp }, { db }] = await Promise.all([
                 import("firebase/firestore"),
-                import("../firestore"),
+                import("../shared/firestore"),
             ])
             if (!db) {
                 throw new Error(firebaseConfigError ?? "Firebase is not available.")
@@ -32,7 +32,7 @@ export function useLogSubmission(type: LogType) {
                 ...data,
                 createdAt: serverTimestamp(),
             })
-            setSuccess(`${LOG_TITLES[type]} log saved.`)
+            setSuccess(`${LOG_TYPE_DATA[type].label} log saved.`)
         } catch (saveError) {
             setError(saveError instanceof Error ? saveError.message : "The health log could not be saved.")
         } finally {

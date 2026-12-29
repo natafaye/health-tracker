@@ -1,11 +1,11 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
-import { useAuth } from "./useAuth";
+import { useAuth } from "./Authorization/useAuth";
 import Dashboard from "./Dashboard";
 import Header from "./Header";
-import Login from "./Login";
+import Login from "./Authorization/Login";
 
-const LogPage = lazy(() => import("./LogPage"))
+const TypePage = lazy(() => import("./TypePage/TypePage"))
 
 function RequireAuth() {
   const { user, loading } = useAuth()
@@ -42,7 +42,7 @@ export default function App() {
             path="/:type"
             element={
               <Suspense fallback={<p className="p-4">Loading...</p>}>
-                <LogPage />
+                <TypePage />
               </Suspense>
             }
           />

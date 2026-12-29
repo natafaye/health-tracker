@@ -1,4 +1,4 @@
-import { useAuth } from "./useAuth"
+import { useAuth } from "./Authorization/useAuth"
 
 export default function Header() {
   const { error, signOutUser } = useAuth()
