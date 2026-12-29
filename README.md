@@ -33,4 +33,23 @@ See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rule
 
 ## Firebase Authentication
 
-The app uses Firebase email/password authentication. In your Firebase project, enable the Email/Password provider and create a user. Copy `.env.example` to `.env.local` and fill in the web app's API key, auth domain, project ID, and app ID. Restart the Vite server after changing the environment file. The app redirects signed-out users to `/login` and returns signed-in users to the home page.
+The app uses Firebase email/password authentication and Cloud Firestore. In your Firebase project, enable the Email/Password provider, create a user, and create a Cloud Firestore database. Copy `.env.example` to `.env.local` and fill in the web app's API key, auth domain, project ID, and app ID. Restart the Vite server after changing the environment file. The app redirects signed-out users to `/login` and returns signed-in users to the home page.
+
+Health logs are stored in a per-user subcollection, for example `users/{uid}/sleep_logs`. Date/time values are Firestore timestamps; date-only values are `YYYY-MM-DD` strings; food entries are stored as a string array. Each document also has a server-generated `createdAt` timestamp.
+
+Each log type has its own form component in `src/log-forms/`, so its fields and controls can be customized independently.
+
+The dashboard timeline loads the signed-in user's logs for the selected local calendar day. Use the arrow buttons or swipe horizontally to move between days; future dates are unavailable.
+
+In **Firestore Database → Rules**, restrict access to the signed-in user's own documents:
+
+```text
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
+```

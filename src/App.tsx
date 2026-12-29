@@ -1,8 +1,11 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "./useAuth";
-import Buttons from "./Buttons";
+import Dashboard from "./Dashboard";
 import Header from "./Header";
 import Login from "./Login";
+
+const LogPage = lazy(() => import("./LogPage"))
 
 function RequireAuth() {
   const { user, loading } = useAuth()
@@ -21,7 +24,7 @@ function RequireAuth() {
 
 function AppLayout() {
   return (
-    <div className="min-h-screen bg-zinc-50">
+    <div className="min-h-screen bg-zinc-900">
       <Header />
       <Outlet />
     </div>
@@ -34,8 +37,15 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route element={<RequireAuth />}>
         <Route element={<AppLayout />}>
-          <Route path="/" element={<Buttons />} />
-          <Route path="/:type" element={<div />} />
+          <Route path="/" element={<Dashboard />} />
+          <Route
+            path="/:type"
+            element={
+              <Suspense fallback={<p className="p-4">Loading...</p>}>
+                <LogPage />
+              </Suspense>
+            }
+          />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

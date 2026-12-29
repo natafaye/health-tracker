@@ -23,6 +23,8 @@ export const firebaseConfigError = missingConfig.length
     ? `Firebase is not configured. Set ${missingConfig.join(", ")} in .env.local.`
     : null
 
-export const auth = firebaseConfigError
+export const firebaseApp = firebaseConfigError
     ? null
-    : getAuth(getApps().length ? getApp() : initializeApp(firebaseConfig))
+    : getApps().length ? getApp() : initializeApp(firebaseConfig)
+
+export const auth = firebaseApp ? getAuth(firebaseApp) : null
