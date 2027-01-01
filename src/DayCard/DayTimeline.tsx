@@ -5,7 +5,7 @@ import clsx from "clsx"
 import { COLORS, LOG_TYPE_DATA, type LogType } from "../shared/logTypes"
 import type { DayLog } from "./useDayLogs"
 
-const HOUR_WIDTH = 40
+const HOUR_WIDTH = 72
 const START_HOUR = 6
 const VISIBLE_HOURS = 24 - START_HOUR
 const LEFT_INSET = 24
