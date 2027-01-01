@@ -1,14 +1,15 @@
-import { useState, type FormEvent } from "react"
-import LogFormLayout from "./LogFormLayout"
-import { dateTimeValue, inputClassName, localDateTimeValue, requiredText } from "./formUtils"
-import { useLogSubmission } from "./useLogSubmission"
+import { useState, type SubmitEvent } from "react"
+import DateTimePicker from "./shared/DateTimePicker"
+import LogFormLayout from "./shared/LogFormLayout"
+import { dateTimeValue, inputClassName, localDateTimeValue, requiredText } from "./shared/formUtils"
+import { useLogSubmission } from "./shared/useLogSubmission"
 
 export default function EventForm() {
     const [dateTime, setDateTime] = useState(localDateTimeValue)
     const [notes, setNotes] = useState("")
     const { saving, error, success, save } = useLogSubmission("event")
 
-    function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault()
         void save(() => ({
             dateTime: dateTimeValue(dateTime, "Date and time"),
@@ -18,13 +19,9 @@ export default function EventForm() {
 
     return (
         <LogFormLayout type="event" saving={saving} error={error} success={success} onSubmit={handleSubmit}>
-            <label htmlFor="dateTime" className="flex flex-col gap-1">
-                Date and time
-                <input id="dateTime" type="datetime-local" value={dateTime} onChange={event => setDateTime(event.target.value)} required className={inputClassName} />
-            </label>
+            <DateTimePicker id="dateTime" value={dateTime} onChange={setDateTime} />
             <label htmlFor="notes" className="flex flex-col gap-1">
-                Notes
-                <textarea id="notes" value={notes} onChange={event => setNotes(event.target.value)} required rows={4} className={inputClassName} />
+                <input id="notes" placeholder="Notes" value={notes} onChange={event => setNotes(event.target.value)} required className={inputClassName} />
             </label>
         </LogFormLayout>
     )

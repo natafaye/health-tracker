@@ -1,4 +1,4 @@
-export const inputClassName = "rounded border border-zinc-300 p-2"
+export const inputClassName = "rounded-lg border border-zinc-600 bg-zinc-900 p-2 text-zinc-100 placeholder:text-zinc-500 accent-cyan-400 scheme-dark focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/40"
 
 export function localDateTimeValue() {
     const now = new Date()
@@ -8,6 +8,22 @@ export function localDateTimeValue() {
 
 export function localDateValue() {
     return localDateTimeValue().slice(0, 10)
+}
+
+export function getRecentDateOptions() {
+    const today = new Date()
+    today.setHours(12, 0, 0, 0)
+    return Array.from({ length: 8 }, (_, index) => {
+        const date = new Date(today)
+        date.setDate(date.getDate() - (7 - index))
+        const value = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
+        return {
+            value,
+            weekday: date.toLocaleDateString(undefined, { weekday: "long" }),
+            dateLabel: date.toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+            isToday: index === 7,
+        }
+    })
 }
 
 export function requiredText(value: string, label: string) {

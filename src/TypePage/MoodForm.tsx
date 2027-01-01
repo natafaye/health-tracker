@@ -1,22 +1,24 @@
-import { useState, type FormEvent } from "react"
-import LogFormLayout from "./LogFormLayout"
-import { dateTimeValue, inputClassName, localDateTimeValue, numberValue } from "./formUtils"
-import { useLogSubmission } from "./useLogSubmission"
+import { useState, type SubmitEvent } from "react"
+import DateTimePicker from "./shared/DateTimePicker"
+import LogFormLayout from "./shared/LogFormLayout"
+import LevelSelector from "./shared/LevelSelector"
+import { dateTimeValue, localDateTimeValue, numberValue } from "./shared/formUtils"
+import { useLogSubmission } from "./shared/useLogSubmission"
 
 const MOODS = [
-    { value: 1, emoji: "😞", label: "Very bad" },
-    { value: 2, emoji: "🙁", label: "Bad" },
-    { value: 3, emoji: "😐", label: "Okay" },
-    { value: 4, emoji: "🙂", label: "Good" },
-    { value: 5, emoji: "😄", label: "Very good" },
+    { value: 1, symbol: "😞", label: "Overwhelmed with irritation" },
+    { value: 2, symbol: "🙁", label: "Irritated" },
+    { value: 3, symbol: "😐", label: "Neutral" },
+    { value: 4, symbol: "🙂", label: "At peace" },
+    { value: 5, symbol: "😄", label: "Completely unruffleable" },
 ]
 
 export default function MoodForm() {
     const [dateTime, setDateTime] = useState(localDateTimeValue)
-    const [value, setValue] = useState("")
+    const [value, setValue] = useState("3")
     const { saving, error, success, save } = useLogSubmission("mood")
 
-    function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault()
         void save(() => ({
             dateTime: dateTimeValue(dateTime, "Date and time"),
@@ -26,22 +28,14 @@ export default function MoodForm() {
 
     return (
         <LogFormLayout type="mood" saving={saving} error={error} success={success} onSubmit={handleSubmit}>
-            <label htmlFor="dateTime" className="flex flex-col gap-1">
-                Date and time
-                <input id="dateTime" type="datetime-local" value={dateTime} onChange={event => setDateTime(event.target.value)} required className={inputClassName} />
-            </label>
-            <fieldset>
-                <legend className="mb-2">How are you feeling?</legend>
-                <div className="grid grid-cols-5 gap-2">
-                    {MOODS.map(mood => (
-                        <label key={mood.value} className={`flex cursor-pointer flex-col items-center rounded-lg border p-2 ${Number(value) === mood.value ? "border-cyan-800 bg-cyan-50" : "border-zinc-200"}`}>
-                            <input className="sr-only" type="radio" name="mood" value={mood.value} checked={value === String(mood.value)} onChange={event => setValue(event.target.value)} required />
-                            <span className="text-3xl" aria-hidden="true">{mood.emoji}</span>
-                            <span className="text-xs">{mood.label}</span>
-                        </label>
-                    ))}
-                </div>
-            </fieldset>
+            <DateTimePicker id="dateTime" value={dateTime} onChange={setDateTime} />
+            <LevelSelector
+                name="mood"
+                value={value}
+                options={MOODS}
+                onChange={setValue}
+                color="yellow"
+            />
         </LogFormLayout>
     )
 }

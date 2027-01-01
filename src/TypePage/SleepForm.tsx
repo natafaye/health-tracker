@@ -1,31 +1,42 @@
-import { useState, type FormEvent } from "react"
-import LogFormLayout from "./LogFormLayout"
-import { dateTimeValue, inputClassName, localDateTimeValue, numberValue } from "./formUtils"
-import { useLogSubmission } from "./useLogSubmission"
+import { useState, type SubmitEvent } from "react"
+import LogFormLayout from "./shared/LogFormLayout"
+import DateTimePicker from "./shared/DateTimePicker"
+import MetricSlider from "./shared/MetricSlider"
+import { dateTimeValue, localDateTimeValue, numberValue } from "./shared/formUtils"
+import { useLogSubmission } from "./shared/useLogSubmission"
 
 export default function SleepForm() {
     const [endAt, setEndAt] = useState(localDateTimeValue)
-    const [hours, setHours] = useState("")
+    const [hours, setHours] = useState(8)
     const { saving, error, success, save } = useLogSubmission("sleep")
 
-    function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault()
-        void save(() => ({
-            endAt: dateTimeValue(endAt, "End date and time"),
-            hours: numberValue(hours, "Hours", 0.25, 0.25),
-        }))
+        void save(() => {
+            const end = dateTimeValue(endAt, "End date and time")
+            const durationHours = numberValue(String(hours), "Hours", 0.25, 0.25)
+            return {
+                endDateTime: end,
+                hours: durationHours,
+            }
+        })
     }
 
     return (
         <LogFormLayout type="sleep" saving={saving} error={error} success={success} onSubmit={handleSubmit}>
-            <label htmlFor="endAt" className="flex flex-col gap-1">
-                End date and time
-                <input id="endAt" type="datetime-local" value={endAt} onChange={event => setEndAt(event.target.value)} required className={inputClassName} />
-            </label>
-            <label htmlFor="hours" className="flex flex-col gap-1">
-                Hours of sleep
-                <input id="hours" type="number" min="0.25" step="0.25" value={hours} onChange={event => setHours(event.target.value)} required className={inputClassName} />
-            </label>
+            <DateTimePicker id="endAt" value={endAt} onChange={setEndAt} />
+            <div className="mb-5 mt-3">
+                <MetricSlider
+                    id="hours"
+                    value={hours}
+                    min={0.25}
+                    max={10}
+                    step={0.25}
+                    color="purple"
+                    label="hours"
+                    onChange={setHours}
+                />
+            </div>
         </LogFormLayout>
     )
 }

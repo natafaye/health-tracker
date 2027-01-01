@@ -2,8 +2,11 @@ import { lazy, Suspense } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "./Authorization/useAuth";
 import Dashboard from "./Dashboard";
-import Header from "./Header";
+import Footer from "./Footer";
 import Login from "./Authorization/Login";
+import Settings from "./Settings";
+import Meals from "./Meals";
+import MealFormPage from "./MealFormPage";
 
 const TypePage = lazy(() => import("./TypePage/TypePage"))
 
@@ -12,7 +15,7 @@ function RequireAuth() {
   const location = useLocation()
 
   if (loading) {
-    return <p className="p-4">Checking sign-in status...</p>
+    return <p className="p-4 text-zinc-400 text-center">Loading...</p>
   }
 
   if (!user) {
@@ -24,31 +27,39 @@ function RequireAuth() {
 
 function AppLayout() {
   return (
-    <div className="min-h-screen bg-zinc-900">
-      <Header />
-      <Outlet />
+    <div className="flex min-h-screen flex-col">
+      <div className="flex-1">
+        <Outlet />
+      </div>
+      <Footer />
     </div>
   )
 }
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/login" element={<Login />} />
-      <Route element={<RequireAuth />}>
-        <Route element={<AppLayout />}>
-          <Route path="/" element={<Dashboard />} />
-          <Route
-            path="/:type"
-            element={
-              <Suspense fallback={<p className="p-4">Loading...</p>}>
-                <TypePage />
-              </Suspense>
-            }
-          />
+    <div className="min-h-screen bg-zinc-900">
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route element={<RequireAuth />}>
+          <Route element={<AppLayout />}>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/meals/new" element={<MealFormPage />} />
+            <Route path="/meals/:mealId/edit" element={<MealFormPage />} />
+            <Route path="/meals" element={<Meals/>} />
+            <Route
+              path="/:type"
+              element={
+                <Suspense fallback={<p className="p-4">Loading...</p>}>
+                  <TypePage />
+                </Suspense>
+              }
+            />
+          </Route>
         </Route>
-      </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </div >
   )
 }

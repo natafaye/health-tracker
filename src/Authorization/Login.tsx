@@ -23,11 +23,11 @@ export default function Login() {
     }
 
     return (
-        <main className="mx-auto mt-8 w-full max-w-sm rounded-2xl bg-white p-6 shadow">
+        <main className="mx-auto mt-8 w-full max-w-sm rounded-2xl border border-zinc-700 bg-linear-to-br from-zinc-800 via-zinc-800 to-zinc-900 p-6 text-zinc-100 shadow-xl">
             <form onSubmit={handleSubmit} className="flex flex-col gap-3">
                 <h1 className="text-2xl font-semibold">Sign In</h1>
                 {error && (
-                    <p role="alert" className="text-red-700">
+                    <p role="alert" className="rounded-lg border border-red-900 bg-red-950/60 p-3 text-red-200">
                         {error}
                     </p>
                 )}
@@ -40,7 +40,7 @@ export default function Login() {
                         onChange={event => setEmail(event.target.value)}
                         onInput={clearError}
                         required
-                        className="rounded border border-zinc-300 p-2"
+                        className="rounded-lg border border-zinc-600 bg-zinc-900 p-2 text-zinc-100 scheme-dark placeholder:text-zinc-500 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/40"
                     />
                 </label>
                 <label className="flex flex-col gap-1">
@@ -52,13 +52,13 @@ export default function Login() {
                         onChange={event => setPassword(event.target.value)}
                         onInput={clearError}
                         required
-                        className="rounded border border-zinc-300 p-2"
+                        className="rounded-lg border border-zinc-600 bg-zinc-900 p-2 text-zinc-100 scheme-dark placeholder:text-zinc-500 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/40"
                     />
                 </label>
                 <button
                     type="submit"
                     disabled={submitting}
-                    className="rounded bg-lime-700 p-2 text-white disabled:opacity-60"
+                    className="rounded-lg bg-linear-to-r from-lime-700 to-green-800 p-2 font-semibold text-white shadow transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-400 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     {submitting ? "Signing in..." : "Sign In"}
                 </button>

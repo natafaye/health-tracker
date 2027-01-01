@@ -1,32 +1,37 @@
-import { useState, type FormEvent } from "react"
-import LogFormLayout from "./LogFormLayout"
-import { dateTimeValue, inputClassName, localDateTimeValue, numberValue } from "./formUtils"
-import { useLogSubmission } from "./useLogSubmission"
+import { useState, type SubmitEvent } from "react"
+import DateTimePicker from "./shared/DateTimePicker"
+import LogFormLayout from "./shared/LogFormLayout"
+import MetricSlider from "./shared/MetricSlider"
+import { dateTimeValue, localDateTimeValue, numberValue } from "./shared/formUtils"
+import { useLogSubmission } from "./shared/useLogSubmission"
 
 export default function HydrationForm() {
     const [dateTime, setDateTime] = useState(localDateTimeValue)
-    const [cups, setCups] = useState(0.5)
+    const [cups, setCups] = useState(4)
     const { saving, error, success, save } = useLogSubmission("hydration")
 
-    function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault()
         void save(() => ({
             dateTime: dateTimeValue(dateTime, "Date and time"),
-            cups: numberValue(String(cups), "Cups", 0.5, 0.5),
+            cups: numberValue(String(cups), "Cups", 1, 1),
         }))
     }
 
     return (
         <LogFormLayout type="hydration" saving={saving} error={error} success={success} onSubmit={handleSubmit}>
-            <label htmlFor="dateTime" className="flex flex-col gap-1">
-                Date and time
-                <input id="dateTime" type="datetime-local" value={dateTime} onChange={event => setDateTime(event.target.value)} required className={inputClassName} />
-            </label>
-            <label htmlFor="cups" className="flex flex-col gap-1">
-                Cups of water: {cups}
-                <input id="cups" type="range" min="0.5" max="20" step="0.5" value={cups} onChange={event => setCups(Number(event.target.value))} className="accent-cyan-800" />
-                <span className="flex justify-between text-sm text-zinc-600"><span>0.5 cup</span><span>20 cups</span></span>
-            </label>
+            <DateTimePicker id="dateTime" value={dateTime} onChange={setDateTime} />
+            <MetricSlider
+                id="cups"
+                value={cups}
+                min={1}
+                max={10}
+                step={1}
+                color="blue"
+                label="cups"
+                scaleLabels={{ min: "1 cup", max: "10 cups" }}
+                onChange={setCups}
+            />
         </LogFormLayout>
     )
 }

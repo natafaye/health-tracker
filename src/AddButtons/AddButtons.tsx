@@ -3,9 +3,7 @@ import Button from "./Button";
 import { useNavigate } from "react-router-dom";
 import { LOG_TYPE_DATA, LOG_TYPES } from "../shared/logTypes";
 
-type Props = {}
-
-export default function AddButtons({ }: Props) {
+export default function AddButtons() {
     const navigate = useNavigate();
 
     return (
@@ -14,6 +12,7 @@ export default function AddButtons({ }: Props) {
                 <Button
                     key={LOG_TYPE_DATA[type].type}
                     color={LOG_TYPE_DATA[type].color}
+                    className="max-w-20"
                     size="lg"
                     aria-label={"add " + LOG_TYPE_DATA[type].type}
                     onClick={() => navigate(`/${LOG_TYPE_DATA[type].type}`)}
