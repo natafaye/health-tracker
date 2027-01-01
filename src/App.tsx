@@ -27,7 +27,7 @@ function RequireAuth() {
 
 function AppLayout() {
   return (
-    <div className="flex h-dvh min-h-screen flex-col overflow-hidden">
+    <div className="flex h-dvh min-h-dvh flex-col overflow-hidden">
       <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         <Outlet />
       </main>
@@ -40,7 +40,7 @@ function AppLayout() {
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-zinc-900">
+    <div className="min-h-dvh bg-zinc-900">
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route element={<RequireAuth />}>
