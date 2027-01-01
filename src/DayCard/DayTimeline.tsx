@@ -98,7 +98,10 @@ function detailsForEntry(type: LogType, data: Record<string, unknown>) {
 			const steps = number("steps")
 			return steps === null ? null : `${steps.toLocaleString()} steps`
 		}
-		case "mood":
+		case "mood": {
+			const value = number("value")
+			return value === null ? null : `${value} / 5`
+		}
 		case "energy": {
 			const value = number("value")
 			return value === null ? null : `${value} / 10`
@@ -230,6 +233,12 @@ function latestRunningTotals(logs: DayLog[]) {
 	})
 }
 
+function compareRecentLogs(left: DayLog, right: DayLog) {
+	const dateDifference = (right.date?.getTime() ?? 0) - (left.date?.getTime() ?? 0)
+	return dateDifference
+		|| (right.createdAt?.getTime() ?? 0) - (left.createdAt?.getTime() ?? 0)
+}
+
 export default function DayTimeline({
 	logs,
 	selectedDay,
@@ -287,6 +296,7 @@ export default function DayTimeline({
 	const activeValue = typeof activeLog?.data.minutes === "number"
 		? activeLog.data.minutes.toLocaleString()
 		: "—"
+	const recentLogs = [...logs].sort(compareRecentLogs)
 
 	return (
 		<div className="flex min-h-0 flex-1 flex-col gap-5">
@@ -337,6 +347,7 @@ export default function DayTimeline({
 							) && typeof log.data.value === "number"
 								? log.data.value
 								: null
+							const levelScale = log.type === "mood" ? 5 : 10
 							return (
 								<div
 									key={logKey}
@@ -350,7 +361,7 @@ export default function DayTimeline({
 									/>
 									<button
 										type="button"
-										aria-label={`Show ${info.label} log details${levelValue === null ? "" : `, ${levelValue} out of 10`} from ${timeLabel(log.date)}`}
+										aria-label={`Show ${info.label} log details${levelValue === null ? "" : `, ${levelValue} out of ${levelScale}`} from ${timeLabel(log.date)}`}
 										aria-pressed={isSelected}
 										onClick={() => setSelectedLogKey(isSelected ? null : logKey)}
 										className={clsx(
@@ -447,7 +458,7 @@ export default function DayTimeline({
 					</p>
 				) : (
 					<ul className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain pr-1">
-						{logs.map((log) => {
+						{recentLogs.map((log) => {
 							const info = LOG_TYPE_DATA[log.type]
 							const logKey = `${log.type}-${log.id}`
 							const start = log.type === "sleep" ? sleepStartDate(log) : null
