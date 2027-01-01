@@ -7,14 +7,14 @@ import { useLogSubmission } from "./shared/useLogSubmission"
 
 export default function HydrationForm() {
     const [dateTime, setDateTime] = useState(localDateTimeValue)
-    const [cups, setCups] = useState(4)
+    const [cups, setCups] = useState(2)
     const { saving, error, success, save } = useLogSubmission("hydration")
 
     function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault()
         void save(() => ({
             dateTime: dateTimeValue(dateTime, "Date and time"),
-            cups: numberValue(String(cups), "Cups", 1, 1),
+            cups: numberValue(String(cups), "Cups", 0.5, 0.5),
         }))
     }
 
@@ -25,8 +25,8 @@ export default function HydrationForm() {
                 id="cups"
                 value={cups}
                 min={1}
-                max={10}
-                step={1}
+                max={6}
+                step={0.5}
                 color="blue"
                 label="cups"
                 scaleLabels={{ min: "1 cup", max: "10 cups" }}

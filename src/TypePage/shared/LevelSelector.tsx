@@ -26,7 +26,7 @@ export default function LevelSelector({
 }: LevelSelectorProps) {
     return (
         <fieldset>
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col">
                 {options.map(option => (
                     <label
                         key={option.value}
