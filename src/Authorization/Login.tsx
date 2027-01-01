@@ -23,7 +23,7 @@ export default function Login() {
     }
 
     return (
-        <main className="mx-auto mt-8 w-full max-w-sm rounded-2xl border border-zinc-700 bg-linear-to-br from-zinc-800 via-zinc-800 to-zinc-900 p-6 text-zinc-100 shadow-xl">
+        <main className="mx-auto w-full max-w-sm rounded-2xl p-6 text-zinc-100">
             <form onSubmit={handleSubmit} className="flex flex-col gap-3">
                 <h1 className="text-2xl font-semibold">Sign In</h1>
                 {error && (
