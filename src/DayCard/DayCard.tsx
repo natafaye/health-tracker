@@ -3,9 +3,11 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faAngleLeft, faAngleRight } from "@fortawesome/free-solid-svg-icons";
 import clsx from "clsx";
 import { useAuth } from "../Authorization/useAuth";
+import { firebaseConfigError } from "../shared/firebase";
+import { LOG_TYPE_DATA } from "../shared/logTypes";
 import { localDateValue } from "../TypePage/shared/formUtils";
 import DayTimeline from "./DayTimeline";
-import { dateFromKey, useDayLogs } from "./useDayLogs";
+import { dateFromKey, useDayLogs, type DayLog } from "./useDayLogs";
 
 function localDateKey(date: Date) {
 	return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -34,11 +36,44 @@ export default function DayCard() {
 	const today = localDateValue();
 	const [selectedDay, setSelectedDay] = useState(today);
 	const [retryToken, setRetryToken] = useState(0);
+	const [deletingLogKey, setDeletingLogKey] = useState<string | null>(null);
+	const [deleteError, setDeleteError] = useState<string | null>(null);
 	const requestKey = `${user?.uid ?? "signed-out"}:${selectedDay}:${retryToken}`;
 	const result = useDayLogs({ requestKey, selectedDay, user });
 	const isCurrentDay = selectedDay === today;
 	const isLoading = result.requestKey !== requestKey;
 	const cycleDay = cycleDayFor(selectedDay, result.periodStartDate);
+
+	async function deleteLog(log: DayLog) {
+		if (!user) {
+			setDeleteError("Sign in to delete health logs.");
+			return;
+		}
+		if (!window.confirm(`Delete this ${LOG_TYPE_DATA[log.type].label} log? This cannot be undone.`)) {
+			return;
+		}
+
+		const logKey = `${log.type}-${log.id}`;
+		setDeletingLogKey(logKey);
+		setDeleteError(null);
+		try {
+			const [{ deleteDoc, doc }, { db }] = await Promise.all([
+				import("firebase/firestore"),
+				import("../shared/firestore"),
+			]);
+			if (!db) {
+				throw new Error(firebaseConfigError ?? "Firebase is not available.");
+			}
+			await deleteDoc(doc(db, "users", user.uid, `${log.type}_logs`, log.id));
+			setRetryToken((value) => value + 1);
+		} catch (deleteFailure) {
+			setDeleteError(deleteFailure instanceof Error
+				? deleteFailure.message
+				: "The health log could not be deleted.");
+		} finally {
+			setDeletingLogKey(null);
+		}
+	}
 
 	function moveDay(amount: number) {
 		setSelectedDay((current) => {
@@ -50,8 +85,8 @@ export default function DayCard() {
 	}
 
 	return (
-		<section className="mx-3 overflow-hidden rounded-xl bg-zinc-800 text-white">
-			<div className="flex items-center justify-between p-2 pb-0">
+		<section className="mx-3 mb-3 flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl bg-zinc-800 text-white">
+			<div className="flex shrink-0 items-center justify-between p-2 pb-0">
 				<button
 					type="button"
 					aria-label="Show previous day"
@@ -86,7 +121,7 @@ export default function DayCard() {
 				</button>
 			</div>
 
-			<div className="max-h-[60vh] overflow-y-auto overscroll-contain px-2 pt-4 pb-3">
+			<div className="flex min-h-0 flex-1 flex-col px-2 pt-4 pb-3">
 				{isLoading ? (
 					<p className="py-4 text-center text-zinc-300">Loading...</p>
 				) : result.error ? (
@@ -106,6 +141,9 @@ export default function DayCard() {
 						logs={result.logs}
 						selectedDay={selectedDay}
 						cycleDay={cycleDay}
+						onDeleteLog={deleteLog}
+						deletingLogKey={deletingLogKey}
+						deleteError={deleteError}
 					/>
 				)}
 			</div>

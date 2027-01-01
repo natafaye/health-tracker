@@ -53,3 +53,20 @@ service cloud.firestore {
   }
 }
 ```
+
+## Deploying to GitHub Pages
+
+The `Deploy to GitHub Pages` workflow publishes the `main` branch to
+`https://natafaye.github.io/health-tracker/`. In the repository's **Settings → Pages**,
+set the build and deployment source to **GitHub Actions**.
+
+Add these repository Actions secrets under **Settings → Secrets and variables → Actions**:
+
+- `VITE_FIREBASE_API_KEY`
+- `VITE_FIREBASE_AUTH_DOMAIN`
+- `VITE_FIREBASE_PROJECT_ID`
+- `VITE_FIREBASE_APP_ID`
+
+The workflow requires all four values to build and deploy. Also add `natafaye.github.io`
+to **Authentication → Settings → Authorized domains** in the Firebase console, and
+ensure Firestore security rules restrict access to each user's own data.

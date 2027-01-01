@@ -113,7 +113,12 @@ export const useDayLogs = ({ requestKey, selectedDay, user }: LoadProps): LoadRe
                         const logsCollection = collection(db, "users", user.uid, `${type}_logs`)
                         const timeField = entryTimeField(type)
                         if (type === "sleep") {
-                            const [endingLogs, startingLogs] = await Promise.all([
+                            const [endingLogs, legacyEndingLogs, startingLogs] = await Promise.all([
+                                getDocs(query(
+                                    logsCollection,
+                                    where(timeField, ">=", Timestamp.fromDate(start)),
+                                    where(timeField, "<", Timestamp.fromDate(nextDayEnd)),
+                                )),
                                 getDocs(query(
                                     logsCollection,
                                     where("endAt", ">=", Timestamp.fromDate(start)),
@@ -127,12 +132,13 @@ export const useDayLogs = ({ requestKey, selectedDay, user }: LoadProps): LoadRe
                             ])
                             const sleepDocuments = new Map([
                                 ...endingLogs.docs,
+                                ...legacyEndingLogs.docs,
                                 ...startingLogs.docs,
                             ].map(document => [document.id, document]))
 
                             return [...sleepDocuments.values()].flatMap(document => {
                                 const data = document.data()
-                                const endAt = dateForEntry(data.endAt)
+                                const endAt = dateForEntry(data[timeField]) ?? dateForEntry(data.endAt)
                                 const hours = typeof data.hours === "number" ? data.hours : null
                                 const startAt = dateForEntry(data.startAt)
                                     ?? (endAt && hours !== null ? new Date(endAt.getTime() - hours * 60 * 60 * 1000) : null)

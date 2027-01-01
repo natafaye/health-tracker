@@ -27,11 +27,13 @@ function RequireAuth() {
 
 function AppLayout() {
   return (
-    <div className="flex min-h-screen flex-col">
-      <div className="flex-1">
+    <div className="flex h-dvh min-h-screen flex-col overflow-hidden">
+      <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         <Outlet />
+      </main>
+      <div className="shrink-0">
+        <Footer />
       </div>
-      <Footer />
     </div>
   )
 }
