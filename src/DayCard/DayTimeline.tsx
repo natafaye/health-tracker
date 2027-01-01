@@ -5,11 +5,10 @@ import clsx from "clsx"
 import { COLORS, LOG_TYPE_DATA, type LogType } from "../shared/logTypes"
 import type { DayLog } from "./useDayLogs"
 
-const HOUR_WIDTH = 72
+const MIN_HOUR_WIDTH = 72
 const START_HOUR = 6
 const VISIBLE_HOURS = 24 - START_HOUR
 const LEFT_INSET = 24
-const TIMELINE_WIDTH = LEFT_INSET * 2 + HOUR_WIDTH * VISIBLE_HOURS
 const ICON_SIZE = 36
 const LANE_HEIGHT = 44
 const SLEEP_BAR_HEIGHT = 32
@@ -159,7 +158,7 @@ function hourLabel(hour: number) {
 	return `${hour % 12 || 12} ${hour < 12 ? "AM" : "PM"}`
 }
 
-function makeIconMarkers(logs: DayLog[]): IconMarker[] {
+function makeIconMarkers(logs: DayLog[], hourWidth: number): IconMarker[] {
 	const laneRightEdges: number[] = []
 	return logs
 		.filter((log) => log.type !== "sleep" && log.date && log.date.getHours() >= START_HOUR)
@@ -169,7 +168,7 @@ function makeIconMarkers(logs: DayLog[]): IconMarker[] {
 				date.getHours() - START_HOUR
 				+ date.getMinutes() / 60
 				+ date.getSeconds() / 3600
-			) * HOUR_WIDTH
+			) * hourWidth
 			const left = x - ICON_SIZE / 2
 			let lane = laneRightEdges.findIndex((rightEdge) => left >= rightEdge + 8)
 			if (lane === -1) {
@@ -180,7 +179,7 @@ function makeIconMarkers(logs: DayLog[]): IconMarker[] {
 		})
 }
 
-function makeSleepBars(logs: DayLog[], selectedDay: string): SleepBar[] {
+function makeSleepBars(logs: DayLog[], selectedDay: string, hourWidth: number): SleepBar[] {
 	const dayStart = new Date(`${selectedDay}T00:00:00`)
 	const dayEnd = new Date(dayStart)
 	dayEnd.setDate(dayEnd.getDate() + 1)
@@ -199,8 +198,8 @@ function makeSleepBars(logs: DayLog[], selectedDay: string): SleepBar[] {
 			const clippedEnd = end > dayEnd ? dayEnd : end
 			const startMinute = minuteOfDay(clippedStart, timelineStart, dayEnd)
 			const endMinute = minuteOfDay(clippedEnd, timelineStart, dayEnd)
-			const left = LEFT_INSET + (startMinute / 60) * HOUR_WIDTH
-			const right = LEFT_INSET + (endMinute / 60) * HOUR_WIDTH
+			const left = LEFT_INSET + (startMinute / 60) * hourWidth
+			const right = LEFT_INSET + (endMinute / 60) * hourWidth
 			return [{
 				log,
 				left,
@@ -256,11 +255,30 @@ export default function DayTimeline({
 }) {
 	const [selectedLogKey, setSelectedLogKey] = useState<string | null>(null)
 	const timelineScrollerRef = useRef<HTMLDivElement>(null)
+	const hasInitialScrollRef = useRef(false)
+	const [containerWidth, setContainerWidth] = useState(0)
 	useEffect(() => {
 		const scroller = timelineScrollerRef.current
 		if (!scroller) {
 			return
 		}
+		const updateContainerWidth = () => setContainerWidth(scroller.clientWidth)
+		const observer = new ResizeObserver(updateContainerWidth)
+		observer.observe(scroller)
+		updateContainerWidth()
+		return () => observer.disconnect()
+	}, [])
+	const hourWidth = Math.max(
+		MIN_HOUR_WIDTH,
+		(containerWidth - LEFT_INSET * 2) / VISIBLE_HOURS,
+	)
+	const timelineWidth = LEFT_INSET * 2 + hourWidth * VISIBLE_HOURS
+	useEffect(() => {
+		const scroller = timelineScrollerRef.current
+		if (!scroller || containerWidth === 0 || hasInitialScrollRef.current) {
+			return
+		}
+		hasInitialScrollRef.current = true
 		const now = new Date()
 		if (now.getHours() < START_HOUR) {
 			return
@@ -269,16 +287,16 @@ export default function DayTimeline({
 			now.getHours() - START_HOUR
 			+ now.getMinutes() / 60
 			+ now.getSeconds() / 3600
-		) * HOUR_WIDTH
+		) * hourWidth
 		const maxScroll = scroller.scrollWidth - scroller.clientWidth
 		scroller.scrollLeft = Math.max(0, Math.min(
 			maxScroll,
 			currentX - scroller.clientWidth / 2,
 		))
-	}, [])
+	}, [containerWidth, hourWidth])
 	const timedLogs = logs.filter((log) => !log.allDay)
-	const iconMarkers = makeIconMarkers(timedLogs)
-	const sleepBars = makeSleepBars(timedLogs, selectedDay)
+	const iconMarkers = makeIconMarkers(timedLogs, hourWidth)
+	const sleepBars = makeSleepBars(timedLogs, selectedDay, hourWidth)
 	const iconLaneCount = Math.max(1, ...iconMarkers.map((marker) => marker.lane + 1))
 	const sleepLaneCount = Math.max(1, ...sleepBars.map((bar) => bar.lane + 1))
 	const axisY = Math.max(72, iconLaneCount * LANE_HEIGHT + 18)
@@ -308,9 +326,9 @@ export default function DayTimeline({
 					ref={timelineScrollerRef}
 					className="overflow-x-auto overflow-y-hidden overscroll-x-contain pb-2"
 				>
-					<div className="relative" style={{ width: TIMELINE_WIDTH, height: timelineHeight }}>
+					<div className="relative" style={{ width: timelineWidth, height: timelineHeight }}>
 						{Array.from({ length: VISIBLE_HOURS / 3 + 1 }, (_, index) => START_HOUR + index * 3).map((hour) => {
-							const x = LEFT_INSET + (hour - START_HOUR) * HOUR_WIDTH
+							const x = LEFT_INSET + (hour - START_HOUR) * hourWidth
 							return (
 								<div key={hour}>
 									<div
@@ -335,7 +353,7 @@ export default function DayTimeline({
 						<div
 							aria-hidden="true"
 							className="absolute h-0.5 rounded-full bg-white/25"
-							style={{ left: LEFT_INSET, top: axisY, width: HOUR_WIDTH * VISIBLE_HOURS }}
+							style={{ left: LEFT_INSET, top: axisY, width: hourWidth * VISIBLE_HOURS }}
 						/>
 						{iconMarkers.map(({ log, x, lane }) => {
 							const info = LOG_TYPE_DATA[log.type]
